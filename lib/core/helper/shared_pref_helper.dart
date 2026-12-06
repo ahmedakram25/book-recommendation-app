@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class SharedPrefsHelper {
 
 // static key for the user
-  static const String _userKey = 'user';
+  static const String _userKey = 'CACHED_USER';
   
 // to save userJson
   static Future<void> saveNewUser({required UserModel user}) async {

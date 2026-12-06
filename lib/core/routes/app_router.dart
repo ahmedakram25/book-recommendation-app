@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/core/models/book_model.dart';
+import 'package:flutter_application_1/features/auth/data/models/user_model.dart';
 import 'package:flutter_application_1/features/auth/presentation/login_screen.dart';
 import 'package:flutter_application_1/features/book_details/presentation/book_details_screen.dart';
 import 'package:flutter_application_1/features/cart/presentation/cart_screen.dart';
@@ -7,6 +8,7 @@ import 'package:flutter_application_1/features/orders/presentation/my_orders_scr
 import 'package:flutter_application_1/features/orders/presentation/order_info.dart';
 import 'package:flutter_application_1/features/profile/presentation/account_info_screen.dart';
 import 'package:flutter_application_1/features/profile/presentation/address_screen.dart';
+import 'package:flutter_application_1/features/profile/presentation/edit_profile_screen.dart';
 import 'package:flutter_application_1/features/profile/presentation/profile_screen.dart';
 import 'package:flutter_application_1/features/book_details/presentation/quote_screen.dart';
 import 'package:flutter_application_1/features/auth/presentation/register_screen.dart';
@@ -43,6 +45,11 @@ class AppRouter {
 
       case AppRoutes.profileScreen:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());
+
+      case AppRoutes.editAccountScreen:
+        final user = settings.arguments as UserModel;
+        return MaterialPageRoute(builder: (_) =>  EditAccountScreen(user: user,));
+        
       case AppRoutes.account:
         return MaterialPageRoute(builder: (_) => const AccountScreen());
       case AppRoutes.orders:

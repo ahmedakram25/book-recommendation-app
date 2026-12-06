@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/models/book_model.dart';
 import 'package:flutter_application_1/core/routes/app_routes.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/cart/logic/cubit/cart_cubit.dart';
@@ -15,7 +16,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   @override
-Widget build(BuildContext context) {
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
@@ -24,11 +25,36 @@ Widget build(BuildContext context) {
         centerTitle: true,
         automaticallyImplyLeading: false,
       ),
-      body: BlocBuilder<CartCubit, CartState>(
+      body: BlocConsumer<CartCubit, CartState>(
+        listener: (context, state) {
+          if (state is CartFailed) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
         builder: (context, state) {
-          // جلب القائمة الحالية من الـ Cubit
           final cubit = context.read<CartCubit>();
-          final books = cubit.CartBooks;
+
+          if (state is CartLoading) {
+            return const Center(
+              child: SizedBox(
+                height: 50,
+                width: 50,
+                child: CircularProgressIndicator(
+                  color: Color.fromARGB(255, 174, 32, 32),
+                  strokeWidth: 2,
+                ),
+              ),
+            );
+          }
+
+          List<BookModel> books = [];
+          if (state is CartLoaded) {
+            books = state.cartBooks;
+          } else if (state is CartFailed) {
+            books = state.oldCartBooks;
+          }
 
           // إذا كانت القائمة فارغة
           if (books.isEmpty) {
@@ -48,10 +74,13 @@ Widget build(BuildContext context) {
                   itemCount: books.length,
                   padding: const EdgeInsets.all(16),
                   itemBuilder: (context, index) {
-                    final book = books.elementAt(index);
-                    // تصميم عنصر الكتاب (يمكنك تعديله ليطابق شكل كارت الكتاب لديك)
+                    final book = books[index];
                     return GestureDetector(
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.bookDetails, arguments: book),
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.bookDetails,
+                        arguments: book,
+                      ),
                       child: Card(
                         margin: const EdgeInsets.only(bottom: 12),
                         shape: RoundedRectangleBorder(
@@ -60,32 +89,32 @@ Widget build(BuildContext context) {
                         elevation: 2,
                         child: ListTile(
                           contentPadding: const EdgeInsets.all(8),
-                          // صورة الكتاب (افتراضي أو من كائن الكتاب)
                           leading: Container(
                             width: 50,
                             height: 70,
                             color: Colors.grey.shade300,
-                            child: Image.network(book.imagePath),
+                            child: Image.network(
+                              book.imagePath,
+                              fit: BoxFit.cover,
+                            ),
                           ),
                           title: Text(
-                            book.title ,
+                            book.title,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           subtitle: Text(
-                            book.author ,
+                            book.author,
                             style: const TextStyle(color: Colors.grey),
                           ),
                           trailing: IconButton(
                             icon: const Icon(Icons.delete, color: Colors.red),
                             onPressed: () {
-                              // حذف الكتاب من السلة عند الضغط على زر الحذف
                               cubit.toggleCart(book);
                             },
                           ),
                         ),
                       ),
                     );
-                
                   },
                 ),
               ),
@@ -103,12 +132,16 @@ Widget build(BuildContext context) {
                       ),
                     ),
                     onPressed: () {
-                      
-                      Navigator.pushNamed(context, AppRoutes.payment, arguments: PaymentMode.fromCart);
-                      
+                      if(context.mounted){
+                      Navigator.pushNamed(
+                        context,
+                        AppRoutes.payment,
+                        arguments: PaymentMode.fromCart,
+                      );
+                      }
                     },
                     child: Text(
-                      ' تابع عملية الشراء (${books.length} سلعة)',
+                      'تابع عملية الشراء (${books.length} سلعة)',
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -117,13 +150,10 @@ Widget build(BuildContext context) {
                   ),
                 ),
               ),
-
             ],
           );
-          
         },
       ),
     );
-    
   }
 }

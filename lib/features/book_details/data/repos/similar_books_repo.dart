@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 class SimilarBooksRepo {
   final Dio _dio = Dio();
   
-  final baseUrl = 'http://10.0.2.2:8000'; // http://10.0.2.2:8000 https://underarm-spree-geriatric.ngrok-free.dev
+  static const String baseUrl = 'https://underarm-spree-geriatric.ngrok-free.dev'; // http://10.0.2.2:8000 https://underarm-spree-geriatric.ngrok-free.dev
 
   Future<List<dynamic>> getRecommendedBooks({
     required List<String> genres, 

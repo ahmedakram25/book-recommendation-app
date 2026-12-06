@@ -1,8 +1,12 @@
+import 'dart:convert';
 import 'dart:core';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_application_1/core/helper/shared_pref_helper.dart';
+import 'package:flutter_application_1/core/models/address_model.dart';
+import 'package:flutter_application_1/core/models/book_model.dart';
+import 'package:flutter_application_1/features/auth/data/datasources/auth_remote_data_source.dart' as _firebaseAuth;
+import 'package:flutter_application_1/features/auth/data/models/user_model.dart';
 
 class AuthRemoteDataSource {
   final FirebaseAuth _firebaseAuth;
@@ -41,6 +45,8 @@ class AuthRemoteDataSource {
     required String uid,
     required String name,
     required String email,
+    String? phone,
+    List<AddressModel>? address,
     required List<String> preferredGenres,
     required String favoriteAuthor,
   }) async {
@@ -48,6 +54,8 @@ class AuthRemoteDataSource {
       'uid': uid,
       'name': name,
       'email': email,
+      'phone': phone,
+      'address': address,
       'preferredGenres': preferredGenres,
       'favoriteAuthor': favoriteAuthor,
     });
@@ -63,10 +71,19 @@ class AuthRemoteDataSource {
     }
     return data;
   }
+  Future<void> updateUserData(UserModel updatedUser) async {
+    await _firestore.collection('users').doc(updatedUser.uid).update({
+        'name': updatedUser.name,
+        'phone': updatedUser.phone,
+        'address': updatedUser.address?.map((e) => e.toJson()).toList(),
+        // 'favoriteBooks': updatedUser.favoriteBooks?.map((e) => e.toJson()).toList(), 
+      });
+  }
+
   Future<void> signOut() async {
     print('--- SIGN OUT CALLED ---');
     await _firebaseAuth.signOut();
     await SharedPrefsHelper.clearUser();
     print('--- USER CLEARED: ${await SharedPrefsHelper.getUser()} ---');
- }
-} 
+  }
+}

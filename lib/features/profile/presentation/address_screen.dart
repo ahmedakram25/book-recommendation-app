@@ -1,19 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_application_1/core/models/address_model.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
-
-class AddressModel {
-  final String title;
-  final String city;
-  final String street;
-  final String phone;
-
-  const AddressModel({
-    required this.title,
-    required this.city,
-    required this.street,
-    required this.phone,
-  });
-}
+import 'package:flutter_application_1/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:flutter_application_1/features/auth/logic/cubit/auth_state.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddressScreen extends StatefulWidget {
   const AddressScreen({super.key});
@@ -25,14 +15,7 @@ class AddressScreen extends StatefulWidget {
 class _AddressScreenState extends State<AddressScreen> {
   static const Color _green = Color(0xFF006B15);
 
-  final List<AddressModel> _addresses = [
-    const AddressModel(
-      title: 'المنزل',
-      city: 'القاهرة',
-      street: 'شارع شبرا، عمارة 12',
-      phone: '01000000000',
-    ),
-  ];
+  
   int _selectedIndex = 0;
 
   void _showAddSheet() {
@@ -51,56 +34,106 @@ class _AddressScreenState extends State<AddressScreen> {
       builder: (ctx) {
         return Padding(
           padding: EdgeInsets.fromLTRB(
-              16, 20, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
+            16,
+            20,
+            16,
+            MediaQuery.of(ctx).viewInsets.bottom + 16,
+          ),
           child: Form(
             key: formKey,
             child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('إضافة عنوان جديد',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 16),
-                  _field(titleC, 'اسم العنوان (المنزل، العمل...)',
-                      Icons.label_outline),
-                  const SizedBox(height: 12),
-                  _field(cityC, 'المدينة', Icons.location_city),
-                  const SizedBox(height: 12),
-                  _field(streetC, 'الشارع / رقم العمارة', Icons.map_outlined),
-                  const SizedBox(height: 12),
-                  _field(phoneC, 'رقم الهاتف', Icons.phone_outlined,
-                      keyboard: TextInputType.phone),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 50,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: _green,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+              child: BlocConsumer<AuthCubit, AuthState>(
+                listener: (context, state) {
+                  if(state is AuthSuccess){ 
+                    Navigator.pop(ctx);
+                  }
+                  if (state is AuthFailure) { // replace with your actual error state name
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(state.errorMessage)),
+                  );
+                }
+                },
+                builder: (context, state) {
+                  final bool isLoading = state is AuthLoading;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'إضافة عنوان جديد',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                      onPressed: () {
-                        if (formKey.currentState!.validate()) {
-                          setState(() {
-                            _addresses.add(AddressModel(
-                              title: titleC.text.trim(),
-                              city: cityC.text.trim(),
-                              street: streetC.text.trim(),
-                              phone: phoneC.text.trim(),
-                            ));
-                          });
-                          Navigator.pop(ctx);
-                        }
-                      },
-                      child: const Text('حفظ العنوان',
-                          style: TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ],
+                      const SizedBox(height: 16),
+                      _field(
+                        titleC,
+                        'اسم العنوان (المنزل، العمل...)',
+                        Icons.label_outline,
+                      ),
+                      const SizedBox(height: 12),
+                      _field(cityC, 'المدينة', Icons.location_city),
+                      const SizedBox(height: 12),
+                      _field(
+                        streetC,
+                        'الشارع / رقم العمارة',
+                        Icons.map_outlined,
+                      ),
+                      const SizedBox(height: 12),
+                      _field(
+                        phoneC,
+                        'رقم الهاتف',
+                        Icons.phone_outlined,
+                        keyboard: TextInputType.phone,
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _green,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                          onPressed: isLoading? null : () async {
+                            if (formKey.currentState!.validate()) {
+                              List<AddressModel> _currentAddresses = context.read<AuthCubit>().currentUser?.address ?? [];
+                               
+                              await context.read<AuthCubit>().updateUserData(
+                                newAddress: [
+                                  ..._currentAddresses,
+                                  AddressModel(
+                                          title: titleC.text.trim(),
+                                          city: cityC.text.trim(),
+                                          street: streetC.text.trim(),
+                                          phone: phoneC.text.trim(),
+                                        )
+                                ],
+                              );
+                            }
+                          },
+                          child: isLoading? 
+                          const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                          :
+                          const Text(
+                            'حفظ العنوان',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -109,8 +142,12 @@ class _AddressScreenState extends State<AddressScreen> {
     );
   }
 
-  Widget _field(TextEditingController c, String label, IconData icon,
-      {TextInputType keyboard = TextInputType.text}) {
+  Widget _field(
+    TextEditingController c,
+    String label,
+    IconData icon, {
+    TextInputType keyboard = TextInputType.text,
+  }) {
     return TextFormField(
       controller: c,
       keyboardType: keyboard,
@@ -129,17 +166,22 @@ class _AddressScreenState extends State<AddressScreen> {
     );
   }
 
-  void _delete(int index) {
+ Future<void> _delete(int index) async {
+  final current = context.read<AuthCubit>().currentUser?.address ?? [];
+  final updated = List<AddressModel>.from(current)..removeAt(index);
+
+  await context.read<AuthCubit>().updateUserData(newAddress: updated);
+
+  if (_selectedIndex >= updated.length) {
     setState(() {
-      _addresses.removeAt(index);
-      if (_selectedIndex >= _addresses.length) {
-        _selectedIndex = _addresses.isEmpty ? 0 : _addresses.length - 1;
-      }
+      _selectedIndex = updated.isEmpty ? 0 : updated.length - 1;
     });
   }
+}
 
   @override
   Widget build(BuildContext context) {
+    List<AddressModel> currentAddresses = context.watch<AuthCubit>().currentUser?.address ?? [];
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
@@ -147,7 +189,7 @@ class _AddressScreenState extends State<AddressScreen> {
         title: const Text('العنوان'),
         centerTitle: true,
       ),
-      body: _addresses.isEmpty
+      body: currentAddresses.isEmpty
           ? const Center(
               child: Text(
                 'لا توجد عناوين محفوظة',
@@ -156,9 +198,9 @@ class _AddressScreenState extends State<AddressScreen> {
             )
           : ListView.builder(
               padding: const EdgeInsets.all(16),
-              itemCount: _addresses.length,
+              itemCount: currentAddresses.length,
               itemBuilder: (context, index) {
-                final a = _addresses[index];
+                final a = currentAddresses[index];
                 final selected = index == _selectedIndex;
                 return GestureDetector(
                   onTap: () => setState(() => _selectedIndex = index),
@@ -180,8 +222,10 @@ class _AddressScreenState extends State<AddressScreen> {
                             : Icons.radio_button_off,
                         color: selected ? _green : Colors.grey,
                       ),
-                      title: Text(a.title,
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
+                      title: Text(
+                        a.title,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       subtitle: Padding(
                         padding: const EdgeInsets.only(top: 6),
                         child: Text('${a.city} - ${a.street}\n${a.phone}'),

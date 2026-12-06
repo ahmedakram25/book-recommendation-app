@@ -6,6 +6,8 @@ import 'package:flutter_application_1/features/auth/data/models/user_model.dart'
 import 'package:flutter_application_1/features/cart/logic/cubit/cart_cubit.dart';
 import 'package:flutter_application_1/features/cart/logic/cubit/cart_state.dart';
 import 'package:flutter_application_1/features/favourites/logic/cubit/favorites_cubit.dart';
+import 'package:flutter_application_1/features/favourites/logic/cubit/favorites_state.dart';
+import 'package:flutter_application_1/features/favourites/presentation/widgets/favorite_button.dart';
 import 'package:flutter_application_1/features/home/logic/cubit/home_cubit.dart';
 import 'package:flutter_application_1/features/home/logic/cubit/home_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -526,120 +528,109 @@ class _HomeScreenState extends State<HomeScreen> {
     required String rating,
     // required String subReason,
   }) {
-    return BlocConsumer<FavoritesCubit, FavoritesState>(
-      listener: (context, state) {
-        // TODO: implement listener
-      },
-      builder: (context, state) {
-        final isFav = context.read<FavoritesCubit>().isFavorite(book);
-        return Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.lightGrey,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // غلاف الكتاب
-              Container(
-                height: 110,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Image.network(imageUrl),
+      return Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: AppColors.lightGrey,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // غلاف الكتاب
+            Container(
+              height: 110,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(height: 8),
+              child: Image.network(imageUrl),
+            ),
+            const SizedBox(height: 8),
 
-              // عنوان الكتاب
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black,
-                ),
+            // عنوان الكتاب
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
               ),
-              const SizedBox(height: 4),
+            ),
+            const SizedBox(height: 4),
 
-              // المؤلف والتقييم
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: Text(
-                      author,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkBlue,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(Icons.star, color: Colors.grey, size: 14),
-                  const SizedBox(width: 2),
-                  Text(
-                    rating,
+            // المؤلف والتقييم
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    author,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
+                      color: AppColors.darkBlue,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 4),
-
-              // سبب الاقتراح
-              // Text(
-              //   subReason,
-              //   textAlign: TextAlign.center,
-              //   maxLines: 2,
-              //   overflow: TextOverflow.ellipsis,
-              //   style: const TextStyle(
-              //     fontSize: 10,
-              //     color: Colors.black54,
-              //     height: 1.2,
-              //   ),
-              // ),
-              const SizedBox(height: 10),
-
-              // الأزرار السفلية (عربة التسوق + القراءة)
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildCircleActionButton(
-                    isFav ? Icons.favorite : Icons.favorite_border,
-                    () => context.read<FavoritesCubit>().toggleFavorite(book),
+                ),
+                const SizedBox(width: 8),
+                const Icon(Icons.star, color: Colors.grey, size: 14),
+                const SizedBox(width: 2),
+                Text(
+                  rating,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(width: 14),
-                  BlocConsumer<CartCubit, CartState>(
-                    listener: (context, state) {
-                      // TODO: implement listener
-                    },
-                    builder: (context, state) {
-                      final isInCart = context.read<CartCubit>().isInCart(book);
-                      return _buildCircleActionButton(
-                        isInCart ? 
-                        Icons.shopping_cart :
-                        Icons.add_shopping_cart
-                        ,
-                        () {context.read<CartCubit>().toggleCart(book);},
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    );
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+
+            // سبب الاقتراح
+            // Text(
+            //   subReason,
+            //   textAlign: TextAlign.center,
+            //   maxLines: 2,
+            //   overflow: TextOverflow.ellipsis,
+            //   style: const TextStyle(
+            //     fontSize: 10,
+            //     color: Colors.black54,
+            //     height: 1.2,
+            //   ),
+            // ),
+            const SizedBox(height: 10),
+
+            // الأزرار السفلية (عربة التسوق + القراءة)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                FavoriteButton(book: book),
+                const SizedBox(width: 14),
+                BlocConsumer<CartCubit, CartState>(
+                  listener: (context, state) {
+                    // TODO: implement listener
+                  },
+                  builder: (context, state) {
+                    final isInCart = context.read<CartCubit>().isInCart(book);
+                    return _buildCircleActionButton(
+                      isInCart ? 
+                      Icons.shopping_cart :
+                      Icons.add_shopping_cart
+                      ,
+                      () {context.read<CartCubit>().toggleCart(book);},
+                    );
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
   }
 
   // زر دائري أخضر

@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_application_1/core/helper/shared_pref_helper.dart';
+import 'package:flutter_application_1/core/models/address_model.dart';
+import 'package:flutter_application_1/core/models/book_model.dart';
 import 'package:flutter_application_1/features/auth/data/models/user_model.dart';
 import '../datasources/auth_remote_data_source.dart';
 
@@ -22,7 +24,7 @@ class AuthRepo {
         throw Exception('فشل تسجيل الدخول، حاول مرة أخرى.');
       }
       final jsonDat = await _remoteDataSource.getUserData(user.uid);
-      return UserModel.fromJson(jsonDat);
+      return UserModel.fromJson(jsonDat);  //Returns UserModel data
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
         throw Exception('البريد الإلكتروني غير مسجل.');
@@ -40,8 +42,10 @@ class AuthRepo {
 
   Future<UserModel> signUp({
     required String name,
-    required String email,
     required String password,
+    required String email,
+    String phone = "غير مسجل",
+    List<AddressModel> address = const [],
     required List<String> preferredGenres,
     String? favoriteAuthor,
   }) async {
@@ -51,10 +55,8 @@ class AuthRepo {
         password: password,
       );
       
-
       final user = credential.user;
       
-
        if (user == null) {
         throw Exception('فشل إنشاء الحساب، حاول مرة أخرى.');
        }
@@ -67,13 +69,17 @@ class AuthRepo {
           uid: user.uid,
           name: name.trim(),
           email: email.trim(),
+          phone: phone.trim(),
+          address: address,
           preferredGenres: preferredGenres,
           favoriteAuthor: favoriteAuthor?.trim() ?? '',
         );
         final userModel = UserModel(
-          id: user.uid,
+          uid: user.uid,
           name: name.trim(),
           email: email.trim(),
+          phone: phone.trim(),
+          address: address,
           preferredGenres: preferredGenres,
           favoriteAuthor: favoriteAuthor?.trim() ?? '',
       );
@@ -93,8 +99,15 @@ class AuthRepo {
       throw Exception('حدث خطأ غير متوقع: $e');
     }
   }
+    Future<void> updateUserData(UserModel updatedUser) async {
+
+    await _remoteDataSource.updateUserData(updatedUser);
+  
+    await SharedPrefsHelper.saveNewUser(user: updatedUser);
+  }
+  
   Future<void> signOut() async {
-  await _remoteDataSource.signOut();
+    await _remoteDataSource.signOut();
   }
   
 }

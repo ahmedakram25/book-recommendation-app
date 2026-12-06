@@ -7,6 +7,8 @@ import 'package:flutter_application_1/features/book_details/logic/cubit/similar_
 import 'package:flutter_application_1/features/cart/logic/cubit/cart_cubit.dart';
 import 'package:flutter_application_1/features/cart/logic/cubit/cart_state.dart';
 import 'package:flutter_application_1/features/favourites/logic/cubit/favorites_cubit.dart';
+import 'package:flutter_application_1/features/favourites/logic/cubit/favorites_state.dart';
+import 'package:flutter_application_1/features/favourites/presentation/widgets/favorite_button.dart';
 import 'package:flutter_application_1/features/profile/presentation/payment_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -425,127 +427,115 @@ class BookDetailsScreen extends StatelessWidget {
     required String author,
     required String rating,
   }) {
-    return BlocConsumer<FavoritesCubit, FavoritesState>(
-      listener: (context, state) {},
-      builder: (context, state) {
-        final isFav = context.read<FavoritesCubit>().isFavorite(book);
-
-        return Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.lightGrey,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.lightGrey,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // غلاف الكتاب
-              Container(
-                height: 105,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    imageUrl,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const Icon(
-                      Icons.menu_book_rounded,
-                      size: 30,
-                      color: Colors.grey,
-                    ),
-                  ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // غلاف الكتاب
+          Container(
+            height: 105,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                imageUrl,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const Icon(
+                  Icons.menu_book_rounded,
+                  size: 30,
+                  color: Colors.grey,
                 ),
               ),
-              const SizedBox(height: 5),
+            ),
+          ),
+          const SizedBox(height: 5),
 
-              // عنوان الكتاب
-              Expanded(
+          // عنوان الكتاب
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+
+          // التقييم + اسم المؤلف
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                rating,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(Icons.star, size: 14, color: Colors.grey.shade600),
+              const SizedBox(width: 8),
+              Flexible(
                 child: Text(
-                  title,
+                  author,
                   maxLines: 2,
-                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: Color(0xFF2D3250),
                   ),
                 ),
               ),
-              const SizedBox(height: 5),
+            ],
+          ),
+          const SizedBox(height: 10),
 
-              // التقييم + اسم المؤلف
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    rating,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  Icon(Icons.star, size: 14, color: Colors.grey.shade600),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      author,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF2D3250),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // الأزرار
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _circleActionButton(
-                    isFav ? Icons.favorite : Icons.favorite_border,
+          // الأزرار
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              FavoriteButton(book: book),
+              const SizedBox(width: 16),
+              BlocConsumer<CartCubit, CartState>(
+                listener: (context, state) => {},
+                builder: (context, State) {
+                  final isInCart = context.read<CartCubit>().isInCart(book);
+                  return _circleActionButton(
+                    isInCart ? Icons.shopping_cart : Icons.add_shopping_cart,
                     () {
-                      context.read<FavoritesCubit>().toggleFavorite(book);
+                        context.read<CartCubit>().toggleCart(book);
                     },
-                  ),
-                  const SizedBox(width: 16),
-                  BlocConsumer<CartCubit, CartState>(
-                    listener: (context, state) => {},
-                    builder: (context, State) {
-                      final isInCart = context.read<CartCubit>().isInCart(book);
-                      return _circleActionButton(
-                        isInCart ? Icons.shopping_cart : Icons.add_shopping_cart,
-                        () {
-                           context.read<CartCubit>().toggleCart(book);
-                        },
-                      );
-                    }
-                  ),
-                ],
+                  );
+                }
               ),
             ],
           ),
-        );
-      },
+        ],
+      ),
     );
   }
   Widget _circleActionButton(IconData icon, VoidCallback onTap, ) {

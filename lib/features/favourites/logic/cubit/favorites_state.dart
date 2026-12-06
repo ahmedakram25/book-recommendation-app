@@ -1,11 +1,27 @@
-part of 'favorites_cubit.dart';
+import 'package:flutter_application_1/core/models/book_model.dart';
 
-@immutable
 abstract class FavoritesState {}
 
 class FavoritesInitial extends FavoritesState {}
 
-class FavoritesUpdated extends FavoritesState {
-  final Set<BookModel> favoriteBooks;
-  FavoritesUpdated(this.favoriteBooks);
+class FavoritesLoading extends FavoritesState {}
+
+class FavoritesLoaded extends FavoritesState {
+  final List<BookModel> favorites;
+  final Set<String> favoriteIds;
+
+  FavoritesLoaded({
+    required this.favorites,
+    required this.favoriteIds,
+  });
+}
+
+class FavoritesActionError extends FavoritesLoaded {
+  final String message;
+
+  FavoritesActionError({
+    required super.favorites,
+    required super.favoriteIds,
+    required this.message,
+  });
 }

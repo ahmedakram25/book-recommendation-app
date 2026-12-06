@@ -4,6 +4,7 @@ import 'package:flutter_application_1/core/routes/app_routes.dart';
 import 'package:flutter_application_1/core/theme/app_colors.dart';
 import 'package:flutter_application_1/features/auth/data/models/user_model.dart';
 import 'package:flutter_application_1/features/auth/logic/cubit/auth_cubit.dart';
+import 'package:flutter_application_1/features/favourites/logic/cubit/favorites_cubit.dart';
 import 'package:flutter_application_1/features/profile/presentation/payment_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -61,7 +62,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 }
   Future<void> _handleLogout() async {
     // 1. مسح بيانات المستخدم أو التوكن (عدّل الدالة حسب ما هو موجود لديك في Helper)
+
     await context.read<AuthCubit>().signOut();
+    await context.read<FavoritesCubit>().clearOnLogout();
     if (!mounted) return;
     // 2. الانتقال ومسح كل الشاشات السابقة من الـ Stack
     Navigator.pushNamedAndRemoveUntil(

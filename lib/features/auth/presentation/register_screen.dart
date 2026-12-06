@@ -88,14 +88,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          leading: IconButton(onPressed: () =>  Navigator.pushNamed(context, AppRoutes.onboarding), icon: Icon(Icons.arrow_back)),
+          leading: IconButton(onPressed: () =>  Navigator.pushReplacementNamed(context, AppRoutes.onboarding), icon: Icon(Icons.arrow_back)),
         ),
         body: SafeArea(
           
           child: BlocConsumer<AuthCubit,AuthState>(
             listener: (context, state) {
                 if (state is AuthSuccess) {
-              Navigator.pushReplacementNamed(context, AppRoutes.mainWrapper);
+                  Navigator.pushNamedAndRemoveUntil(context, AppRoutes.mainWrapper,(route) => false,);
+              
             } else if (state is AuthFailure) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
@@ -326,6 +327,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           FocusScope.of(context).unfocus(); // إخفاء لوحة المفاتيح عند الضغط خارج الحقل
                         },
                         controller: _passwordController,
+                        obscureText: true,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'كلمة المرور مطلوبة';
@@ -393,6 +395,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           final newUser = UserModel(
                             name: _nameController.text,
                             email: _emailController.text,
+                            phone: "غير مسجل",
                             preferredGenres: englishCategories.toList(),
                             favoriteAuthor: _selectedAuthor,
                           );

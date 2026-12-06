@@ -11,6 +11,8 @@ import '../../profile/presentation/profile_screen.dart';
 class MainWrapperScreenProvider extends StatelessWidget {
   const MainWrapperScreenProvider({super.key});
 
+  
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -22,12 +24,21 @@ class MainWrapperScreenProvider extends StatelessWidget {
 
 class MainWrapperScreen extends StatefulWidget {
   const MainWrapperScreen({super.key});
+  
 
   @override
   State<MainWrapperScreen> createState() => _MainWrapperScreenState();
 }
 
 class _MainWrapperScreenState extends State<MainWrapperScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<FavoritesCubit>().loadFavorites();
+      context.read<CartCubit>().loadCart();
+    });
+}
   int _currentIndex = 0;
 
   static const Color primaryGreen = Color(0xFF006B15);

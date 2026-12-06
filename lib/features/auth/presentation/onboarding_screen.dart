@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 height: 54,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.pushReplacementNamed(context, AppRoutes.register);
+                    Navigator.pushNamed(context, AppRoutes.register);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF006B15), // اللون الأخضر المطابق للصورة
@@ -126,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   GestureDetector(
                     onTap: () =>
-                     Navigator.pushReplacementNamed(context, AppRoutes.login)
+                     Navigator.pushNamed(context, AppRoutes.login)
                     ,
                     child: const Text(
                       'سجل الدخول',

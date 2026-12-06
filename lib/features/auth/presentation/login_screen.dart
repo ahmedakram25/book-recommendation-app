@@ -42,10 +42,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    
     return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthSuccess) {
-          Navigator.pushReplacementNamed(context, AppRoutes.mainWrapper);
+          Navigator.pushNamedAndRemoveUntil(
+            context,
+            AppRoutes.mainWrapper,
+            (route) => false,
+          );
         } else if (state is AuthFailure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -59,6 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final isLoading = state is AuthLoading;
 
         return Scaffold(
+          
           backgroundColor: const Color(0xFFFDFBFE),
           appBar: AppBar(
             backgroundColor: Colors.transparent,
